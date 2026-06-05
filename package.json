@@ -1,0 +1,24 @@
+{
+  "name": "otsy-restaurant",
+  "version": "1.0.0",
+  "description": "OtsY restaurant — online menu with admin panel",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "seed": "node server/seed.js"
+  },
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "cookie-parser": "^1.4.7",
+    "helmet": "^8.0.0",
+    "express-rate-limit": "^7.5.0",
+    "multer": "^1.4.5-lts.1",
+    "dotenv": "^16.4.7",
+    "compression": "^1.7.5"
+  }
+}

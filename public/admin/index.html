@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OtsY — მართვის პანელი</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@300;400;500;600&family=Noto+Serif+Georgian:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <!-- Login -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-brand">OtsY <span>ოცი</span></div>
+      <p class="login-sub">მართვის პანელი</p>
+      <form id="loginForm">
+        <label>მომხმარებელი
+          <input type="text" id="username" autocomplete="username" required />
+        </label>
+        <label>პაროლი
+          <input type="password" id="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="btn-primary">შესვლა</button>
+        <p class="login-error" id="loginError"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div class="admin-app" id="adminApp" hidden>
+    <aside class="sidebar">
+      <div class="side-brand">OtsY <span>ოცი</span></div>
+      <nav class="side-nav">
+        <button data-view="dishes" class="active">კერძები</button>
+        <button data-view="categories">კატეგორიები</button>
+        <button data-view="settings">ინფორმაცია</button>
+        <button data-view="account">ანგარიში</button>
+      </nav>
+      <div class="side-foot">
+        <a href="/" target="_blank">↗ საიტის ნახვა</a>
+        <button id="logoutBtn">გასვლა</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div id="toast" class="toast" hidden></div>
+
+      <!-- Dishes -->
+      <section class="view" id="view-dishes">
+        <div class="view-head">
+          <h1>კერძები</h1>
+          <button class="btn-primary" id="addDishBtn">+ ახალი კერძი</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="dishTable">
+            <thead><tr><th>ფოტო</th><th>დასახელება</th><th>კატეგორია</th><th>ფასი</th><th>სტატუსი</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Categories -->
+      <section class="view" id="view-categories" hidden>
+        <div class="view-head">
+          <h1>კატეგორიები</h1>
+          <button class="btn-primary" id="addCatBtn">+ ახალი კატეგორია</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="catTable">
+            <thead><tr><th>#</th><th>ქართ.</th><th>EN</th><th>RU</th><th>აქტ.</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="view" id="view-settings" hidden>
+        <div class="view-head"><h1>რესტორნის ინფორმაცია</h1></div>
+        <form id="settingsForm" class="form-grid">
+          <label>ტელეფონი<input name="phone" /></label>
+          <label>სამუშაო საათები<input name="hours" /></label>
+          <label>Facebook URL<input name="facebook" /></label>
+          <label>Instagram URL<input name="instagram" /></label>
+          <label class="full">მისამართი (ქარ)<input name="address_ka" /></label>
+          <label class="full">მისამართი (EN)<input name="address_en" /></label>
+          <label class="full">მისამართი (RU)<input name="address_ru" /></label>
+          <label class="full">Hero / About ფოტო
+            <div class="img-field">
+              <input name="hero_image" id="heroImageInput" placeholder="/uploads/..." />
+              <button type="button" class="btn-ghost" data-upload="heroImageInput">ატვირთვა</button>
+            </div>
+          </label>
+          <label class="full">ჩვენ შესახებ (ქარ)<textarea name="about_ka" rows="3"></textarea></label>
+          <label class="full">ჩვენ შესახებ (EN)<textarea name="about_en" rows="3"></textarea></label>
+          <label class="full">ჩვენ შესახებ (RU)<textarea name="about_ru" rows="3"></textarea></label>
+          <button type="submit" class="btn-primary">შენახვა</button>
+        </form>
+      </section>
+
+      <!-- Account -->
+      <section class="view" id="view-account" hidden>
+        <div class="view-head"><h1>პაროლის შეცვლა</h1></div>
+        <form id="pwForm" class="form-grid narrow">
+          <label class="full">მიმდინარე პაროლი<input type="password" name="current" required /></label>
+          <label class="full">ახალი პაროლი (მინ. 8 სიმბოლო)<input type="password" name="next" minlength="8" required /></label>
+          <button type="submit" class="btn-primary">შეცვლა</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Dish editor modal -->
+  <div class="editor" id="dishEditor" hidden>
+    <div class="editor-backdrop" data-eclose></div>
+    <div class="editor-card">
+      <div class="editor-head"><h2 id="dishEditorTitle">ახალი კერძი</h2><button data-eclose class="x">×</button></div>
+      <form id="dishForm" class="form-grid">
+        <input type="hidden" name="id" />
+        <label>კატეგორია<select name="category_id" id="dishCatSelect" required></select></label>
+        <label>ფასი (₾)<input type="number" name="price" min="0" required /></label>
+        <label>დასახელება (ქარ)<input name="name_ka" required /></label>
+        <label>დასახელება (EN)<input name="name_en" required /></label>
+        <label>დასახელება (RU)<input name="name_ru" required /></label>
+        <label>რიგი<input type="number" name="sort_order" value="0" /></label>
+        <label class="full">აღწერა (ქარ)<textarea name="desc_ka" rows="2"></textarea></label>
+        <label class="full">აღწერა (EN)<textarea name="desc_en" rows="2"></textarea></label>
+        <label class="full">აღწერა (RU)<textarea name="desc_ru" rows="2"></textarea></label>
+        <label class="full">ფოტო
+          <div class="img-field">
+            <input name="image" id="dishImageInput" placeholder="/uploads/..." />
+            <button type="button" class="btn-ghost" data-upload="dishImageInput">ატვირთვა</button>
+          </div>
+          <div class="img-preview" id="dishImagePreview"></div>
+        </label>
+        <div class="check-row full">
+          <label class="chk"><input type="checkbox" name="is_vegetarian" /> ვეგეტარიანული</label>
+          <label class="chk"><input type="checkbox" name="is_gluten_free" /> უგლუტენო</label>
+          <label class="chk"><input type="checkbox" name="is_signature" /> ხელმოწერა</label>
+          <label class="chk"><input type="checkbox" name="is_available" checked /> ხელმისაწვდომი</label>
+        </div>
+        <button type="submit" class="btn-primary">შენახვა</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category editor modal -->
+  <div class="editor" id="catEditor" hidden>
+    <div class="editor-backdrop" data-eclose></div>
+    <div class="editor-card small">
+      <div class="editor-head"><h2 id="catEditorTitle">ახალი კატეგორია</h2><button data-eclose class="x">×</button></div>
+      <form id="catForm" class="form-grid">
+        <input type="hidden" name="id" />
+        <label class="full">დასახელება (ქარ)<input name="name_ka" required /></label>
+        <label class="full">დასახელება (EN)<input name="name_en" required /></label>
+        <label class="full">დასახელება (RU)<input name="name_ru" required /></label>
+        <label>რიგი<input type="number" name="sort_order" value="0" /></label>
+        <label class="chk full"><input type="checkbox" name="is_active" checked /> აქტიური</label>
+        <button type="submit" class="btn-primary">შენახვა</button>
+      </form>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" hidden />
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
